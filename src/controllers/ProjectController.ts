@@ -1,4 +1,4 @@
-import { Request, Response } from "express"
+import type { Request, Response } from "express"
 import Project from "../models/Project"
 export class ProjectController {
     static createProject = async (req: Request, res: Response) => {
@@ -24,7 +24,7 @@ export class ProjectController {
     static getProjectById = async (req: Request, res: Response) => {
         const { id } = req.params
         try {
-            const project = await Project.findById(id)
+            const project = await Project.findById(id).populate('tasks')
             if(!project){
                 const error = new Error('Projecto no encontrado')
                 return res.status(404).json({error: error.message})
@@ -38,11 +38,14 @@ export class ProjectController {
     static updateProject = async (req: Request, res: Response) => {
         const { id } = req.params
         try {
-            const project = await Project.findByIdAndUpdate(id, req.body)
+            const project = await Project.findById(id)
             if(!project){
                 const error = new Error('Projecto no encontrado')
                 return res.status(404).json({error: error.message})
             }
+            project.clientName = req.body.name
+            project.projectName = req.body.projectName
+            project.description = req.body.descripcion
             await project.save()
             res.send('ProyectoProyecto actualizado')
         } catch (error) {
